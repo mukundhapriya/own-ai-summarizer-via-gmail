@@ -1,0 +1,188 @@
+{
+  "name": "My workflow 14560",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -576,
+        -160
+      ],
+      "id": "60e12803-0b2b-4d3f-a968-33ef2423e777",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://aibusiness.com/rss.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -368,
+        -160
+      ],
+      "id": "bc4a80d9-0a4b-499d-96a6-9acad11ed861",
+      "name": "AI News Feed"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -160
+      ],
+      "id": "a455aed8-74a9-4616-b34f-cf2edbe9a1a9",
+      "name": "Data Aggregator"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "you are an AI summarizer assistant.\nAnalyze the news articles and create an email summary.\nfor each article:\n create headlines in ALL CAPS.\n Write a 2-3 sentence summary \nInclude the article link\nFormat as:\nsubject:Today's AI News \nHi there,\nHere's your AI news summary :\nHEADLINE IN CAPS \nSummary of what happened and why it matters.. \nRead more:[link]\nBest regards,\nAI News Bot"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        48,
+        -160
+      ],
+      "id": "c5293de9-5e02-4047-90c6-7a454e68f637",
+      "name": "AI Summarization model"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        48,
+        16
+      ],
+      "id": "ed799518-1469-42a1-b4fe-6c03cfefb7f0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "NOrZ1mIwyk7I4b4i",
+          "name": "Google Gemini(PaLM) Api account 7237"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "23BQ1A4778@gmail.com",
+        "subject": "Today ai tools for you....",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        -160
+      ],
+      "id": "4080b299-ac82-43f7-ba23-f74c90ddb161",
+      "name": "Send a message",
+      "webhookId": "2c5ad4f8-b758-4610-a181-66fc5036d36a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "cOJLj35M1l9kz5wj",
+          "name": "Gmail account 2012"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI News Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI News Feed": {
+      "main": [
+        [
+          {
+            "node": "Data Aggregator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Aggregator": {
+      "main": [
+        [
+          {
+            "node": "AI Summarization model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Summarization model",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Summarization model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0f522ed5-2a7c-4fc2-a558-169c03f93af5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "969257b09ad2942bbaff2e2288304f4969030574d109cdeca05bf11f630884df"
+  },
+  "id": "VwBPO28AF6f275PF",
+  "tags": []
+}
